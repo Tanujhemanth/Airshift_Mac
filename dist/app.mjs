@@ -1,8 +1,11 @@
-import { activities, categoryOf, compare, crossesMidnight, explainFinderResult, exposureAttribution, exposureImpact, findLowerExposureTime, forecastFrom, indoorSetups, reading, recommendations, transportModes } from './logic.mjs';
+import { $, element, status } from './dom.mjs';
+import { renderChart } from './chart.mjs';
+import { formatSharePlan } from './share-plan.mjs';
+import { requestJson as getJson } from './network.mjs';
+import { activities, categoryOf, compare, explainFinderResult, exposureAttribution, exposureImpact, findLowerExposureTime, forecastFrom, indoorSetups, reading, recommendations, transportModes } from './logic.mjs';
 import { locate, locationPicker, places, placeFromPin } from './location.mjs';
 import { createAssistant } from './assistant.mjs';
 
-const $ = id => document.getElementById(id);
 const byName = place => [...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(', ');
 const formatNumber = number => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 }).format(number);
 let pinIndex = null;
@@ -15,16 +18,6 @@ const locationTime = (stamp, full = false) => new Intl.DateTimeFormat('en-IN', {
   hour: 'numeric', minute: '2-digit'
 }).format(stamp * 1000);
 
-function element(tag, value, className) {
-  const node = document.createElement(tag);
-  if (value) node.textContent = value;
-  if (className) node.className = className;
-  return node;
-}
-function status(id, value) {
-  $(id).textContent = value;
-  $(id).hidden = !value;
-}
 const device = locationPicker({
   request: () => locate(navigator.geolocation),
   onPlace: place => loadPlace(place, true),
@@ -42,13 +35,6 @@ const assistant = createAssistant({
   })
 });
 
-async function getJson(base, params, signal) {
-  const url = new URL(base);
-  url.search = new URLSearchParams(params);
-  const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
-  if (!response.ok) throw new Error('Provider request failed.');
-  return response.json();
-}
 function clearFinder() {
   ui.finder = null;
   $('finderStatus')?.classList.remove('is-error');
@@ -93,7 +79,10 @@ async function loadPlace(place, jump = false) {
   $('chart').replaceChildren(element('p', 'Loading forecast…'));
   status('forecastStatus', 'Requesting live model data for ' + place.name + '…');
   $('refresh').disabled = true;
-  if (jump) $('forecast').scrollIntoView();
+  if (jump) {
+    $('forecast').scrollIntoView();
+    $('forecast-title').focus({ preventScroll: true });
+  }
   try {
     const data = await getJson('https://air-quality-api.open-meteo.com/v1/air-quality', {
       latitude: place.latitude, longitude: place.longitude, timeformat: 'unixtime', timezone: 'auto',
@@ -114,48 +103,6 @@ async function loadPlace(place, jump = false) {
   }
 }
 
-function svgNode(tag, attributes, content) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
-  if (content) node.textContent = content;
-  return node;
-}
-function renderChart(hours) {
-  const valid = hours.filter(hour => reading(hour.aqi));
-  const low = valid.reduce((best, hour) => hour.aqi < best.aqi ? hour : best);
-  const peak = Math.max(...valid.map(hour => hour.aqi));
-  const max = Math.max(50, Math.ceil(peak / 50) * 50);
-  const width = 620;
-  const start = hours[0].time;
-  const x = time => 40 + (time - start) / (23 * 3600) * (width - 55);
-  const y = aqi => 147 - aqi / max * 134;
-  const graph = svgNode('svg', { viewBox: '0 0 620 174', 'aria-hidden': 'true' });
-  [0, max / 2, max].forEach(value => graph.append(
-    svgNode('line', { x1: 40, x2: 605, y1: y(value), y2: y(value), class: 'grid' }),
-    svgNode('text', { x: 32, y: y(value) + 4, 'text-anchor': 'end' }, String(value))
-  ));
-  [0, 5, 11, 17, 23].forEach((offset, index) => {
-    const time = start + offset * 3600;
-    graph.append(svgNode('text', {
-      x: x(time), y: 169, 'text-anchor': index === 4 ? 'end' : index === 0 ? 'start' : 'middle'
-    }, locationTime(time)));
-  });
-  let previous = null;
-  const path = valid.map(hour => {
-    const prefix = previous !== null && hour.time - previous === 3600 ? 'L' : 'M';
-    previous = hour.time;
-    return `${prefix}${x(hour.time)},${y(hour.aqi)}`;
-  }).join(' ');
-  graph.append(svgNode('path', { d: path, class: 'curve' }),
-    svgNode('circle', { cx: x(low.time), cy: y(low.aqi), r: 5, class: 'dot' }));
-  const midnightCrossed = crossesMidnight(hours, ui.forecast.timezone);
-  $('chart').replaceChildren(graph);
-  $('chart').setAttribute('aria-label', `Forecast from ${low.aqi} to ${peak} US AQI. Lowest value at ${locationTime(low.time, true)}.`);
-  status('lowBadge', 'Low ' + low.aqi + ' · ' + locationTime(low.time, midnightCrossed));
-  $('hourDetails').hidden = false;
-  $('hourList').replaceChildren(...hours.map(hour => element('span',
-    locationTime(hour.time, midnightCrossed) + ' · ' + (reading(hour.aqi) ? hour.aqi : 'Unavailable'))));
-}
 function renderForecast() {
   clearFinder();
   const { current, hours } = ui.forecast;
@@ -171,7 +118,7 @@ function renderForecast() {
   for (const [id, key] of [['pm25', 'pm2_5'], ['pm10', 'pm10']]) {
     $(id).textContent = reading(current[key]) ? formatNumber(current[key]) + ' µg/m³' : '—';
   }
-  renderChart(hours);
+  renderChart(hours, ui.forecast.timezone, locationTime);
   const valid = hours.filter(hour => reading(hour.aqi));
   for (const id of ['usual', 'alternative']) {
     $(id).replaceChildren(...valid.map(hour => {
@@ -238,6 +185,10 @@ function renderPlan() {
   const usualMinutes = $('duration').valueAsNumber;
   const alternativeMinutes = $('altDuration').valueAsNumber;
   const inputsValid = $('duration').validity.valid && $('altDuration').validity.valid;
+
+  for (const id of ['duration', 'altDuration']) {
+    $(id).setAttribute('aria-invalid', String(!$(id).validity.valid));
+  }
   const { hours = [], current } = ui.forecast ?? {};
   $('windowControls').hidden = fixed;
   $('earliestStart').disabled = fixed || !hours.length;
@@ -398,15 +349,11 @@ $('search').addEventListener('submit', async event => {
   try {
     if (isPin) {
       if (!pinIndex) {
-        const response = await fetch(
+        pinIndex = await getJson(
           new URL('./india-pincodes.json', import.meta.url),
-          { signal: controller.signal }
+          {},
+          controller.signal
         );
-
-        if (!response.ok)
-          throw new Error('PIN-code directory unavailable');
-
-        pinIndex = await response.json();
       }
 
       if (controller.signal.aborted ||
@@ -495,29 +442,9 @@ $('findLower').addEventListener('click', () => {
 $('share').addEventListener('click', async () => {
   if (!ui.plan) return;
   const plan = ui.plan;
-  const lines = [
-    `Airshift · ${byName(ui.place)}`, `${plan.activity} · ${plan.household}`,
-    plan.usualPeakAqi !== null
-      ? `Usual: ${plan.usual} · ${plan.usualMinutes} min outside (peak US AQI ${plan.usualPeakAqi})`
-      : `Usual: ${plan.usual} · ${plan.usualMinutes} min outside (beyond available forecast)`,
-    `Alternative: ${plan.alternative} · ${plan.alternativeMinutes} min outside (peak US AQI ${plan.alternativePeakAqi})`
-  ];
-  if (plan.finder) {
-    lines.push(
-      `Availability window: ${plan.finder.earliestStart} to ${plan.finder.backBy}`,
-      `Chosen lower-exposure start: ${plan.finder.chosenStart} – ${plan.finder.chosenEnd} · ${plan.finder.durationMinutes} min outside (peak US AQI ${plan.finder.peakAqi}, ${plan.finder.pm25Minutes} µg·min/m³)`,
-      plan.comparison,
-      plan.finder.reason
-    );
-  } else {
-    lines.push(plan.comparison, plan.impact, ...(plan.attribution ? [plan.attribution] : []));
-  }
-  lines.push(
-    ...ui.actions.map(item => item.name + '. ' + item.action + ' ' + item.impact),
-    'Regional forecast estimates via Open-Meteo / CAMS. Recheck before changing plans.'
-  );
+  const message = formatSharePlan(byName(ui.place), plan, ui.actions);
   try {
-    await navigator.clipboard.writeText(lines.join('\n'));
+    await navigator.clipboard.writeText(message);
     status('shareStatus', 'Plan copied. You can paste it into a family or community chat.');
   } catch {
     status('shareStatus', 'Clipboard access was blocked by your browser.');

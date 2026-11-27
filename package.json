@@ -1,0 +1,31 @@
+{
+  "name": "airshift",
+  "version": "1.0.0",
+  "description": "Airshift is an urban air-quality assistant for PromptWars Virtual, Challenge 6. A family or community organiser can use the local forecast to plan a school pickup, commute, workout, errand or event. The public app runs at [Airshift live application](https://jocular-crisp-7b3af7.netlify.app).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:coverage": "node --experimental-test-coverage --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tanujhemanth/Airshift_Mac.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Tanujhemanth/Airshift_Mac/issues"
+  },
+  "homepage": "https://github.com/Tanujhemanth/Airshift_Mac#readme",
+  "private": true,
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1"
+  }
+}

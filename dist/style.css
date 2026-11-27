@@ -24,3 +24,61 @@ section{scroll-margin-top:1rem}.section-heading{display:flex;justify-content:spa
 .action-kind{color:var(--teal);font-size:.8rem;font-weight:760;letter-spacing:.05em;margin:0 0 .35rem!important}
 .plain-impact{font-weight:680;color:#145b4c}.comparison details{margin:.6rem 0;font-size:.9rem;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* Accessible keyboard navigation and touch controls. */
+:where(button, input, select, textarea, a, summary):focus-visible {
+  outline: 3px solid #087666;
+  outline-offset: 3px;
+}
+
+.hero :focus-visible,
+header :focus-visible,
+footer :focus-visible {
+  outline-color: #9cf4d7;
+}
+
+button, select, input {
+  min-height: 44px;
+}
+
+summary {
+  padding-block: .4rem;
+}
+
+fieldset, .card, .control-grid > label {
+  min-width: 0;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid #a12630;
+}
+
+.answer, .footer-content, .search-results {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .control-grid, .window-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav {
+    flex-wrap: wrap;
+    padding-block: .6rem;
+  }
+  .hero form {
+    flex-wrap: wrap;
+  }
+  .hero form input, .hero form button {
+    width: 100%;
+  }
+  .card {
+    padding: 1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  button, .card, input, select, textarea {
+    border: 1px solid ButtonText;
+  }
+}

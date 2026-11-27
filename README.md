@@ -1,6 +1,6 @@
 # Airshift
 
-Airshift is an urban air-quality assistant for PromptWars Virtual, Challenge 6. A family or community organiser can use the local forecast to plan a school pickup, commute, workout, errand or event. The public app runs at [airshift-promptwars.cooldaffodil4.chatgpt.site](https://airshift-promptwars.cooldaffodil4.chatgpt.site).
+Airshift is an urban air-quality assistant for PromptWars Virtual, Challenge 6. A family or community organiser can use the local forecast to plan a school pickup, commute, workout, errand or event. The public app runs at [Airshift live application](https://jocular-crisp-7b3af7.netlify.app).
 
 ## Try a fixed-time school pickup
 
@@ -79,3 +79,44 @@ License: Government Open Data License – India.
 Coordinates represent points within postal-area geometries.
 They are not household coordinates or sensor measurements.
 Unmapped PIN codes are reported without inventing coordinates.
+
+
+## Quality checks
+
+Run the entire test suite:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Inspect measured test coverage:
+
+```sh
+node --experimental-test-coverage --test tests/*.test.mjs
+```
+
+The network module provides cancellable requests,
+HTTP error handling and bounded request timeouts.
+Regression tests validate the full mapped PIN-code
+directory and provider failure handling.
+GitHub Actions runs tests on Node.js 22 and 24.
+
+## Browser testing and architecture
+
+Install locked development dependencies and Chromium:
+
+    npm ci
+    npx playwright install chromium
+    npm run test:e2e
+
+The browser suite covers forecast rendering, PIN lookup,
+invalid inputs, routine comparisons, instant answers,
+clipboard sharing, keyboard navigation, responsive layout
+and automated WCAG accessibility checks.
+
+The application separates network requests, DOM utilities,
+chart rendering, plan formatting, location handling,
+forecast calculations and AI integration into modules.
+
+Test fixtures are isolated to tests. The deployed
+application continues to request real environmental data.

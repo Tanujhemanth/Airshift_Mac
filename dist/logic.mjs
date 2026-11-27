@@ -14,7 +14,7 @@ export const activities = {
 };
 
 export function forecastFrom(data, now = Date.now() / 1000) {
-  const { hourly, current, timezone } = data;
+  const { hourly, current, timezone } = data ?? {};
   if (!Array.isArray(hourly?.time) || !Number.isFinite(current?.time) || !timezone) {
     throw new Error('The provider returned an incomplete forecast.');
   }

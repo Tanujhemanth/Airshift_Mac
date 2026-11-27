@@ -1,5 +1,5 @@
 import { GEN_AI_INSTRUCTION } from './logic.mjs';
-import { evidenceFor, instantAnswer } from './plan-answer.mjs';
+import { evidenceFor, instantAnswer, focusPassages, supportedPassage } from './plan-answer.mjs';
 
 const aiOptions = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
 export function createAssistant({ question, button, cancelButton, form, showStatus, showAnswer, context }) {
@@ -50,17 +50,17 @@ export function createAssistant({ question, button, cancelButton, form, showStat
     worker = null;
     localReady = false;
   }
-  function reset() {
+  function reset({ keepAnswer = false } = {}) {
     if (active) {
       const pending = active;
       active = null;
       pending.abort();
       if (mode === 'small') releaseWorker();
     }
-    showAnswer('');
+    if (!keepAnswer) showAnswer('');
     sync();
   }
-  cancelButton.addEventListener('click', reset);
+  cancelButton.addEventListener('click', () => reset({ keepAnswer: true }));
   async function smallAnswer(questionText, facts, signal) {
     if (!worker) worker = new Worker(new URL('./language-worker.mjs', import.meta.url), { type: 'module' });
     return new Promise((resolve, reject) => {
@@ -89,7 +89,7 @@ export function createAssistant({ question, button, cancelButton, form, showStat
     const questionText = question.value.trim();
     if (!selected || !questionText || active) return;
     const facts = evidenceFor(selected);
-    const quick = 'Instant plan-based answer\\n' +
+    const quick = 'Instant plan-based answer\n' +
       instantAnswer(questionText, facts);
 
     showAnswer(quick);
@@ -110,7 +110,8 @@ export function createAssistant({ question, button, cancelButton, form, showStat
         label = 'Gemini Nano';
         showStatus('Preparing Gemini Nano…');
         session = await LanguageModel.create({
-          ...aiOptions, signal: run.signal, initialPrompts: [{ role: 'system', content: GEN_AI_INSTRUCTION }],
+          ...aiOptions, signal: run.signal, initialPrompts: [{ role: 'system', content: GEN_AI_INSTRUCTION +
+              ' Select one exact contiguous excerpt of at least three words from the supplied evidence, or respond unknown.' }],
           monitor(monitor) {
             monitor.addEventListener('downloadprogress', evt => {
               if (!run.signal.aborted) showStatus('Downloading Gemini Nano · ' + Math.round(evt.loaded * 100) + '%');
@@ -118,7 +119,13 @@ export function createAssistant({ question, button, cancelButton, form, showStat
           }
         });
         showStatus('Gemini Nano is reading your plan…');
-        answer = await session.prompt(JSON.stringify({ question: questionText, ...selected }), { signal: run.signal });
+        const focused = focusPassages(questionText, facts);
+        const generated = await session.prompt(
+          JSON.stringify({ question: questionText, evidence: focused }),
+          { signal: run.signal }
+        );
+        answer = supportedPassage(generated, focused) ??
+          'No additional supported explanation was found. Use the plan-based answer above.';
       } else {
         label = 'FLAN-T5 · grounded in your plan';
         showStatus(localReady ? 'Reading your plan…' : 'Loading the on-device model…');

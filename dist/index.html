@@ -16,7 +16,7 @@
 <nav aria-label="Sections"><a href="#forecast">Forecast</a><a href="#planner">Day planner</a><a href="#assistant">Assistant</a></nav>
 <a class="source-link" href="#sources">Data sources</a>
 </div></header>
-<main class="shell" id="main">
+<main class="shell" id="main" tabindex="-1">
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-content">
 <p class="eyebrow">AIR QUALITY PLANNER</p>
@@ -29,9 +29,9 @@
 <div class="cities" aria-label="Popular cities"><button class="chip" data-city="Delhi">Delhi</button><button class="chip" data-city="Vijayawada">Vijayawada</button><button class="chip" data-city="Hyderabad">Hyderabad</button><button class="chip" data-city="Bengaluru">Bengaluru</button></div>
 </div>
 </section>
-<p id="searchStatus" class="status" role="status" hidden></p><div id="results" class="search-results" hidden></div>
+<p id="searchStatus" class="status" role="status" hidden></p><div id="results" class="search-results" role="group" aria-label="Matching locations" hidden></div>
 <section id="forecast" aria-labelledby="forecast-title">
-<div class="section-heading"><div><p class="eyebrow">OUTDOOR AIR</p><h2 id="forecast-title">Air quality forecast</h2></div><button id="refresh" class="secondary">Refresh</button></div>
+<div class="section-heading"><div><p class="eyebrow">OUTDOOR AIR</p><h2 id="forecast-title" tabindex="-1">Air quality forecast</h2></div><button id="refresh" class="secondary">Refresh</button></div>
 <p id="forecastStatus" role="status"></p>
 <div class="forecast-grid">
 <article class="card aqi-card"><h3 id="place">Delhi, India</h3><p class="muted" id="asOf">Current model estimate</p><p class="muted" id="placeDetail" hidden></p>
@@ -74,7 +74,7 @@
 <div id="actions" class="action-grid"><p class="muted">Recommendations appear when the forecast is available.</p></div>
 </section>
 <section id="assistant" aria-labelledby="assistant-title" class="card assistant">
-<div><p class="eyebrow">GEN AI ASSISTANT</p><h2 id="assistant-title">Ask about your plan</h2><p>Ask how to change an outing, reduce vehicle emissions or keep indoor air cleaner. Get instant plan-based answers, or optionally use an on-device generative AI model.</p><p id="aiStatus" class="status" role="status">Checking browser AI availability…</p></div>
+<div><p class="eyebrow">GEN AI ASSISTANT</p><h2 id="assistant-title">Ask about your plan</h2><p>Ask how to change an outing, reduce vehicle emissions or keep indoor air cleaner. Get instant plan-based answers, or optionally use an on-device generative AI model.</p><p id="aiStatus" class="status" role="status" aria-atomic="true">Checking browser AI availability…</p></div>
 <form id="ask"><label for="question">Your question</label><textarea id="question" required maxlength="300" rows="3" placeholder="What should I change about school pickup today?"></textarea><div class="ask-buttons"><button id="askButton" disabled>Ask instantly</button><button id="askGenAi" type="submit" class="secondary" disabled>Ask with GenAI</button><button type="button" class="secondary" id="cancelAi" hidden>Cancel</button></div></form>
 <p id="answer" class="answer" aria-live="polite" hidden></p>
 </section>

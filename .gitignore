@@ -1,0 +1,9 @@
+
+# Local deployment and testing files
+.netlify/
+node_modules/
+test-results/
+playwright-report/
+.env
+.env.*
+.DS_Store
