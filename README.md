@@ -34,6 +34,14 @@ node --test tests/airshift.test.mjs
 - Emission benefits are tied to specific substitutions, such as removing a separate private-car trip or reducing idling. Airshift makes no claim about measured fuel savings, a change in the city’s AQI, or the air quality inside a home.
 - Recommendations consider the activity, time flexibility, travel mode, indoor equipment, household sensitivity and local forecast. Severe conditions change the outdoor activity advice.
 
+## Instant responses
+
+The default assistant returns immediate, deterministic
+answers grounded in the current forecast plan without
+downloading a language model. Ask with GenAI optionally
+runs Gemini Nano or FLAN-T5 and keeps the initial answer
+visible while the model processes the question.
+
 ## GenAI and privacy
 
 Gemini Nano receives the current plan, the available actions and the visitor's question through Chrome’s Prompt API. Google FLAN-T5-small uses Transformers.js 3.8.1 with a pinned ONNX model revision. It generates a short answer from the plan and matches the result to a supporting passage. Topic-specific questions narrow the evidence, and the app presents the matching advice and its impact. An unmatched response produces an explicit message. The small model runs in a cancellable worker and loads only on demand. These models explain calculated forecasts and choices. Open-Meteo supplies the environmental data.

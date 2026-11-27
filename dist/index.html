@@ -74,8 +74,8 @@
 <div id="actions" class="action-grid"><p class="muted">Recommendations appear when the forecast is available.</p></div>
 </section>
 <section id="assistant" aria-labelledby="assistant-title" class="card assistant">
-<div><p class="eyebrow">GEN AI ASSISTANT</p><h2 id="assistant-title">Ask about your plan</h2><p>Ask how to change an outing, reduce vehicle emissions or keep indoor air cleaner. The language model runs on your device.</p><p id="aiStatus" class="status" role="status">Checking browser AI availability…</p></div>
-<form id="ask"><label for="question">Your question</label><textarea id="question" required maxlength="300" rows="3" placeholder="What should I change about school pickup today?"></textarea><div class="ask-buttons"><button id="askButton" disabled>Ask the assistant</button><button type="button" class="secondary" id="cancelAi" hidden>Cancel</button></div></form>
+<div><p class="eyebrow">GEN AI ASSISTANT</p><h2 id="assistant-title">Ask about your plan</h2><p>Ask how to change an outing, reduce vehicle emissions or keep indoor air cleaner. Get instant plan-based answers, or optionally use an on-device generative AI model.</p><p id="aiStatus" class="status" role="status">Checking browser AI availability…</p></div>
+<form id="ask"><label for="question">Your question</label><textarea id="question" required maxlength="300" rows="3" placeholder="What should I change about school pickup today?"></textarea><div class="ask-buttons"><button id="askButton" disabled>Ask instantly</button><button id="askGenAi" type="submit" class="secondary" disabled>Ask with GenAI</button><button type="button" class="secondary" id="cancelAi" hidden>Cancel</button></div></form>
 <p id="answer" class="answer" aria-live="polite" hidden></p>
 </section>
 </main>

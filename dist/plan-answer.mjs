@@ -43,3 +43,27 @@ export function focusPassages(question, passages) {
   if (!highest) return passages;
   return Object.fromEntries(scores.filter(([, score]) => score === highest).map(([topic]) => [topic, passages[topic]]));
 }
+
+// Immediate, deterministic answers from the current forecast plan.
+export function instantAnswer(question, passages) {
+  const focused = focusPassages(question, passages);
+  const labels = {
+    timing: 'Timing and exposure',
+    routine: 'Daily activity',
+    home: 'Indoor air',
+    travel: 'Transport'
+  };
+
+  const selected = focused === passages
+    ? /air quality|pollution|smog|recommend|advice|safer|what should i do/i.test(question)
+      ? passages
+      : {}
+    : focused;
+
+  const result = Object.entries(selected)
+    .filter(([, value]) => typeof value === 'string' && value.trim())
+    .map(([key, value]) => labels[key] + ': ' + value)
+    .join('\n\n');
+
+  return result || 'Ask about your outing time, exposure, indoor air, or transport for the current plan.';
+}

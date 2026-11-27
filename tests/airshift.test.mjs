@@ -385,3 +385,28 @@ test('fixed school pickup still compares 30 vs 10 minutes at same time with dura
   const advice = recommendations({ activity: 'school', sensitive: true, aqi: 165, transport: 'car', indoor: 'basic', fixed: true });
   assert.equal(advice[0].name, 'Wait indoors for pickup');
 });
+
+import { instantAnswer } from '../dist/plan-answer.mjs';
+
+test('instant assistant selects relevant grounded facts', () => {
+  const facts = {
+    timing: 'The alternative has higher exposure.',
+    routine: 'Reduce outdoor activity.',
+    home: 'Use a suitable particle filter.',
+    travel: 'Avoid unnecessary vehicle idling.'
+  };
+
+  assert.match(instantAnswer('Which filter should I use?', facts),
+    /particle filter/);
+
+  assert.match(instantAnswer('Compare exposure', facts),
+    /higher exposure/);
+
+  assert.match(instantAnswer('What about vehicle idling?', facts),
+    /vehicle idling/);
+
+  assert.doesNotMatch(
+    instantAnswer('Which filter should I use?', facts),
+    /vehicle idling/
+  );
+});

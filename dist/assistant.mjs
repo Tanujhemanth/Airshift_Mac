@@ -1,8 +1,9 @@
 import { GEN_AI_INSTRUCTION } from './logic.mjs';
-import { evidenceFor } from './plan-answer.mjs';
+import { evidenceFor, instantAnswer } from './plan-answer.mjs';
 
 const aiOptions = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
 export function createAssistant({ question, button, cancelButton, form, showStatus, showAnswer, context }) {
+  const aiButton = form.querySelector('#askGenAi');
   let nano = 'checking';
   let active = null;
   let worker = null;
@@ -10,16 +11,34 @@ export function createAssistant({ question, button, cancelButton, form, showStat
   let mode = 'guide';
   function sync() {
     if (active) return;
-    mode = ['available', 'downloadable', 'downloading'].includes(nano) ? 'nano' : 'small';
-    const supported = mode === 'nano' || (typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined');
-    button.disabled = !supported || !context() || nano === 'checking';
-    button.textContent = mode === 'nano' ? 'Ask Gemini Nano' : localReady ? 'Ask FLAN-T5' : 'Load AI and ask';
+
+    mode = ['available', 'downloadable', 'downloading']
+      .includes(nano) ? 'nano' : 'small';
+
+    const supported = mode === 'nano' ||
+      (typeof Worker !== 'undefined' &&
+       typeof WebAssembly !== 'undefined');
+
+    const ready = Boolean(context());
+
+    button.disabled = !ready;
+    button.textContent = 'Ask instantly';
+
+    aiButton.disabled =
+      !ready || !supported || nano === 'checking';
+
+    aiButton.textContent = 'Ask with GenAI';
     cancelButton.hidden = true;
-    if (!supported) return showStatus('The language models need desktop Chrome with Gemini Nano or a browser with WebAssembly and workers.');
-    if (nano === 'checking') return showStatus('Checking on-device models…');
-    if (mode === 'nano') return showStatus(nano === 'available' ? 'Gemini Nano is available on this device.' : 'Chrome will download Gemini Nano on first use.');
-    showStatus(localReady ? 'FLAN-T5 is ready on this device.' :
-      'Google FLAN-T5 runs here after an optional first download of about 95 MB of model weights plus the runtime. Your question stays on this device.');
+
+    if (!ready)
+      return showStatus('Load a valid air-quality plan first.');
+
+    if (!supported)
+      return showStatus('Instant answers ready. This browser cannot run the local AI model.');
+
+    showStatus(localReady || nano === 'available'
+      ? 'Instant answers and on-device AI are ready.'
+      : 'Instant answers are ready. GenAI is optional and may require a first-time model download.');
   }
   async function check() {
     try { nano = globalThis.LanguageModel ? await LanguageModel.availability(aiOptions) : 'unavailable'; }
@@ -69,16 +88,24 @@ export function createAssistant({ question, button, cancelButton, form, showStat
     const selected = context();
     const questionText = question.value.trim();
     if (!selected || !questionText || active) return;
+    const facts = evidenceFor(selected);
+    const quick = 'Instant plan-based answer\\n' +
+      instantAnswer(questionText, facts);
+
+    showAnswer(quick);
+
+    // Never load a language model for an instant answer.
+    if (event.submitter !== aiButton) return;
+
     const run = new AbortController();
     active = run;
     button.disabled = true;
+    aiButton.disabled = true;
     cancelButton.hidden = false;
-    showAnswer('');
     let session;
     try {
       let answer;
       let label;
-      const facts = evidenceFor(selected);
       if (mode === 'nano') {
         label = 'Gemini Nano';
         showStatus('Preparing Gemini Nano…');
@@ -97,11 +124,11 @@ export function createAssistant({ question, button, cancelButton, form, showStat
         showStatus(localReady ? 'Reading your plan…' : 'Loading the on-device model…');
         answer = await smallAnswer(questionText, facts, run.signal);
       }
-      if (!run.signal.aborted) showAnswer(label + '\n' + answer.trim());
+      if (!run.signal.aborted) showAnswer(quick + '\n\n' + label + '\n' + answer.trim());
     } catch (error) {
       if (!run.signal.aborted) {
-        if (mode === 'small') { releaseWorker(); showAnswer(error.message); }
-        else { nano = 'unavailable'; showAnswer('Gemini Nano could not run. The FLAN-T5 option below can answer on this device.'); }
+        if (mode === 'small') { releaseWorker(); showAnswer(quick + '\n\nOptional AI unavailable: ' + error.message); }
+        else { nano = 'unavailable'; showAnswer(quick + '\n\nGemini Nano unavailable. You can retry with FLAN-T5.'); }
       }
     } finally {
       session?.destroy();
