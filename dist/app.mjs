@@ -1,10 +1,11 @@
 import { activities, categoryOf, compare, crossesMidnight, explainFinderResult, exposureAttribution, exposureImpact, findLowerExposureTime, forecastFrom, indoorSetups, reading, recommendations, transportModes } from './logic.mjs';
-import { locate, locationPicker, places } from './location.mjs';
+import { locate, locationPicker, places, placeFromPin } from './location.mjs';
 import { createAssistant } from './assistant.mjs';
 
 const $ = id => document.getElementById(id);
 const byName = place => [...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(', ');
 const formatNumber = number => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 }).format(number);
+let pinIndex = null;
 const ui = {
   place: places.Delhi, forecast: null, actions: [], plan: null, finder: null, request: null,
   searches: null
@@ -83,7 +84,11 @@ async function loadPlace(place, jump = false) {
   status('searchStatus', '');
   $('place').textContent = byName(place);
   status('placeDetail', place.fromDevice
-    ? 'Device location · rounded area ' + place.latitude.toFixed(1) + '°, ' + place.longitude.toFixed(1) + '°' : '');
+    ? 'Device location · rounded area ' + place.latitude.toFixed(1) + '°, ' + place.longitude.toFixed(1) + '°'
+    : place.pincode
+      ? 'India Post PIN ' + place.pincode +
+        ' · Representative postal-area location'
+      : '');
   clearForecast();
   $('chart').replaceChildren(element('p', 'Loading forecast…'));
   status('forecastStatus', 'Requesting live model data for ' + place.name + '…');
@@ -384,13 +389,45 @@ $('search').addEventListener('submit', async event => {
   if (query.length < 2) return status('searchStatus', 'Enter at least two characters.');
   const controller = new AbortController();
   ui.searches = controller;
-  status('searchStatus', 'Searching cities…');
+  const isPin = /^[0-9]{6}$/.test(query);
+
+  status('searchStatus', isPin
+    ? 'Looking up Indian PIN code…'
+    : 'Searching locations…');
+
   try {
+    if (isPin) {
+      if (!pinIndex) {
+        const response = await fetch(
+          new URL('./india-pincodes.json', import.meta.url),
+          { signal: controller.signal }
+        );
+
+        if (!response.ok)
+          throw new Error('PIN-code directory unavailable');
+
+        pinIndex = await response.json();
+      }
+
+      if (controller.signal.aborted ||
+          ui.searches !== controller) return;
+
+      const place = placeFromPin(query, pinIndex);
+
+      if (!place) {
+        return status('searchStatus',
+          'PIN code not found in the postal directory. Try a nearby town or use your location.');
+      }
+
+      loadPlace(place, true);
+      return;
+    }
+
     const data = await getJson('https://geocoding-api.open-meteo.com/v1/search', {
       name: query, count: 6, language: 'en', format: 'json'
     }, controller.signal);
     if (controller.signal.aborted) return;
-    if (!data.results?.length) return status('searchStatus', 'No matching cities. Try a nearby city or a different spelling.');
+    if (!data.results?.length) return status('searchStatus', 'No matching locations. Try a nearby town, an Indian PIN code or a different spelling.');
     status('searchStatus', 'Select a city');
     $('results').replaceChildren(...data.results.map(place => {
       const button = element('button', byName(place), 'secondary');
@@ -399,7 +436,7 @@ $('search').addEventListener('submit', async event => {
     }));
     $('results').hidden = false;
   } catch {
-    if (!controller.signal.aborted) status('searchStatus', 'City search is temporarily unavailable. Try a preset city.');
+    if (!controller.signal.aborted) status('searchStatus', 'Location search is temporarily unavailable. Try again or use your location.');
   }
 });
 $('locate').addEventListener('click', () => {

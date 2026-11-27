@@ -410,3 +410,33 @@ test('instant assistant selects relevant grounded facts', () => {
     /vehicle idling/
   );
 });
+
+
+import { placeFromPin } from '../dist/location.mjs';
+import { readFileSync as readPinFile } from 'node:fs';
+
+test('national PIN-code directory resolves real postal areas', () => {
+  const index = JSON.parse(readPinFile(
+    new URL('../dist/india-pincodes.json', import.meta.url),
+    'utf8'
+  ));
+
+  assert.ok(Object.keys(index).length >= 18000);
+
+  for (const pin of ['520012', '520001', '110001',
+                     '400001', '500001', '560001',
+                     '600001', '700001', '744101']) {
+    const place = placeFromPin(pin, index);
+
+    assert.ok(place, 'Missing PIN: ' + pin);
+    assert.equal(place.country, 'India');
+    assert.equal(place.pincode, pin);
+    assert.ok(Number.isFinite(place.latitude));
+    assert.ok(Number.isFinite(place.longitude));
+  }
+
+  assert.equal(placeFromPin('000000', index), null);
+  assert.equal(placeFromPin('12345', index), null);
+  assert.equal(placeFromPin('abcdef', index), null);
+  assert.equal(placeFromPin('520012', {}), null);
+});

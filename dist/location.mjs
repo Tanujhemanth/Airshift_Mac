@@ -64,3 +64,31 @@ export function locationPicker({ request, onPlace, onStatus }) {
   }
   return { cancel, useDevice };
 }
+
+
+// Resolve an exact Indian PIN code using the postal-area index.
+export function placeFromPin(pin, index) {
+  if (!/^[1-9][0-9]{5}$/.test(pin)) return null;
+
+  const entry = index?.[pin];
+
+  if (!Array.isArray(entry) || entry.length !== 5) return null;
+
+  const [office, district, state, latitude, longitude] = entry;
+
+  if (!Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < 6 || latitude > 38 ||
+      longitude < 68 || longitude > 98) {
+    return null;
+  }
+
+  return {
+    name: office + ' · PIN ' + pin,
+    admin1: [district, state].filter(Boolean).join(', '),
+    country: 'India',
+    latitude,
+    longitude,
+    pincode: pin
+  };
+}

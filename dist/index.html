@@ -25,7 +25,7 @@
 <button type="button" class="locate" id="locate" aria-describedby="locationNote"><span aria-hidden="true">◎</span> Use my location</button>
 <p class="location-note" id="locationNote">With your permission, Airshift sends your location rounded to 0.1° to Open-Meteo for a regional forecast.</p>
 <p class="location-message" id="geoStatus" role="status" hidden></p>
-<form id="search"><label class="sr-only" for="city">City or postal code</label><input id="city" placeholder="Search a city or postal code" required minlength="2" maxlength="100"><button>Search</button></form>
+<form id="search"><label class="sr-only" for="city">City, town or Indian PIN code</label><input id="city" placeholder="Enter city, town or Indian PIN code" required minlength="2" maxlength="100"><button>Search</button></form>
 <div class="cities" aria-label="Popular cities"><button class="chip" data-city="Delhi">Delhi</button><button class="chip" data-city="Vijayawada">Vijayawada</button><button class="chip" data-city="Hyderabad">Hyderabad</button><button class="chip" data-city="Bengaluru">Bengaluru</button></div>
 </div>
 </section>
@@ -79,6 +79,11 @@
 <p id="answer" class="answer" aria-live="polite" hidden></p>
 </section>
 </main>
-<footer id="sources"><div class="shell footer-content"><strong>Airshift</strong><p>Outdoor forecasts are regional model estimates from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. For Indian station measurements, see the <a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB dashboard</a>, which uses India’s AQI scale.</p><p>Guidance <a href="https://www.airnow.gov/aqi/aqi-basics/">AirNow AQI</a> · <a href="https://www.epa.gov/wildfire-smoke-course/using-air-quality-index-aqi-plan-daily-activities">EPA activity planning</a> · <a href="https://www.epa.gov/indoor-air-quality-iaq/sources-indoor-particulate-matter-pm">EPA indoor particles</a> · <a href="https://www.epa.gov/dera/idle-free-schools-toolkit-healthy-school-environment">EPA idle-free schools</a>.</p></div></footer>
+<footer id="sources"><div class="shell footer-content"><strong>Airshift</strong>
+<p>Indian PIN-code locations are derived from the
+<a href="https://www.data.gov.in/catalog/all-india-pincode-boundary-geo-json">Department of Posts postal boundaries</a>,
+2025, via <a href="https://bharatlas.com/view/datagov_pincodes">Bharatlas</a>.
+Government Open Data License – India.
+Postal-area coordinates are approximate reference locations.</p><p>Outdoor forecasts are regional model estimates from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. For Indian station measurements, see the <a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB dashboard</a>, which uses India’s AQI scale.</p><p>Guidance <a href="https://www.airnow.gov/aqi/aqi-basics/">AirNow AQI</a> · <a href="https://www.epa.gov/wildfire-smoke-course/using-air-quality-index-aqi-plan-daily-activities">EPA activity planning</a> · <a href="https://www.epa.gov/indoor-air-quality-iaq/sources-indoor-particulate-matter-pm">EPA indoor particles</a> · <a href="https://www.epa.gov/dera/idle-free-schools-toolkit-healthy-school-environment">EPA idle-free schools</a>.</p></div></footer>
 </body>
 </html>

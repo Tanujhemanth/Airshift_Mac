@@ -64,3 +64,18 @@ The app uses one-shot browser location access. It keeps the rounded location and
 - [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api), [Google FLAN-T5-small](https://huggingface.co/google/flan-t5-small) and [ONNX model conversion](https://huggingface.co/Xenova/flan-t5-small). The skyline is an AI-generated illustration of winter smog.
 
 Read [the build narrative](BUILD_NOTES.md) for the design decisions behind the project.
+
+
+## Indian PIN-code search
+
+The local india-pincodes.json index is derived from the
+Department of Posts 2025 georeferenced PIN-code boundaries,
+published via data.gov.in and distributed by Bharatlas.
+
+Source: https://bharatlas.com/view/datagov_pincodes
+
+License: Government Open Data License – India.
+
+Coordinates represent points within postal-area geometries.
+They are not household coordinates or sensor measurements.
+Unmapped PIN codes are reported without inventing coordinates.
