@@ -8,8 +8,13 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "playwright test",
-    "test:coverage": "node --experimental-test-coverage --test tests/*.test.mjs"
+    "test:e2e": "npm run build && playwright test",
+    "test:coverage": "node --experimental-test-coverage --test tests/*.test.mjs",
+    "lint": "eslint src tests scripts *.config.mjs --max-warnings=0",
+    "build": "node scripts/build.mjs",
+    "format": "prettier --write \"src/**/*.{mjs,css,html}\" \"tests/**/*.mjs\" \"scripts/*.mjs\" \"*.config.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{mjs,css,html}\" \"tests/**/*.mjs\" \"scripts/*.mjs\" \"*.config.mjs\"",
+    "test:browser-coverage": "npm run test:e2e && node scripts/browser-coverage.mjs"
   },
   "repository": {
     "type": "git",
@@ -26,6 +31,10 @@
   "private": true,
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1"
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.1",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "prettier": "3.10.1"
   }
 }

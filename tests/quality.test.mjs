@@ -1,15 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { requestJson } from '../dist/network.mjs';
-import { placeFromPin } from '../dist/location.mjs';
-import { forecastFrom } from '../dist/logic.mjs';
+import { requestJson } from '../src/network.mjs';
+import { placeFromPin } from '../src/location.mjs';
+import { forecastFrom } from '../src/logic.mjs';
 
 test('every mapped PIN resolves to valid coordinates', () => {
-  const index = JSON.parse(readFileSync(
-    new URL('../dist/india-pincodes.json', import.meta.url),
-    'utf8'
-  ));
+  const index = JSON.parse(readFileSync(new URL('../public/india-pincodes.json', import.meta.url), 'utf8'));
 
   assert.ok(Object.keys(index).length >= 19312);
 
@@ -28,7 +25,7 @@ test('invalid and unmapped PIN codes are rejected', () => {
 
   assert.equal(
     placeFromPin('520012', {
-      '520012': ['Test', '', '', null, 80]
+      520012: ['Test', '', '', null, 80],
     }),
     null
   );
@@ -40,15 +37,15 @@ test('network helper preserves URL parameters', async () => {
     { timezone: 'Asia/Kolkata' },
     undefined,
     {
-      fetchImpl: async url => {
+      fetchImpl: async (url) => {
         assert.equal(url.searchParams.get('existing'), 'yes');
         assert.equal(url.searchParams.get('timezone'), 'Asia/Kolkata');
 
         return {
           ok: true,
-          json: async () => ({ verified: true })
+          json: async () => ({ verified: true }),
         };
-      }
+      },
     }
   );
 
@@ -58,7 +55,7 @@ test('network helper preserves URL parameters', async () => {
 test('network helper rejects HTTP errors', async () => {
   await assert.rejects(
     requestJson('https://example.test', {}, undefined, {
-      fetchImpl: async () => ({ ok: false, status: 503 })
+      fetchImpl: async () => ({ ok: false, status: 503 }),
     }),
     /HTTP 503/
   );
@@ -71,8 +68,8 @@ test('network helper rejects malformed JSON', async () => {
         ok: true,
         json: async () => {
           throw new SyntaxError('Invalid JSON');
-        }
-      })
+        },
+      }),
     }),
     SyntaxError
   );
@@ -86,7 +83,7 @@ test('network helper respects cancellation', async () => {
     requestJson('https://example.test', {}, controller.signal, {
       fetchImpl: async () => {
         assert.fail('Cancelled request must not start');
-      }
+      },
     }),
     { name: 'AbortError' }
   );
@@ -98,12 +95,8 @@ test('network helper enforces request timeout', async () => {
       timeoutMs: 10,
       fetchImpl: async (_url, { signal }) =>
         new Promise((resolve, reject) => {
-          signal.addEventListener(
-            'abort',
-            () => reject(signal.reason),
-            { once: true }
-          );
-        })
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        }),
     }),
     { name: 'TimeoutError' }
   );
@@ -111,9 +104,6 @@ test('network helper enforces request timeout', async () => {
 
 test('incomplete forecast responses fail safely', () => {
   for (const response of [null, {}, { hourly: {} }]) {
-    assert.throws(
-      () => forecastFrom(response),
-      /incomplete forecast/
-    );
+    assert.throws(() => forecastFrom(response), /incomplete forecast/);
   }
 });

@@ -1,10 +1,11 @@
 export function formatSharePlan(placeName, plan, actions) {
   const lines = [
-    `Airshift · ${placeName}`, `${plan.activity} · ${plan.household}`,
+    `Airshift · ${placeName}`,
+    `${plan.activity} · ${plan.household}`,
     plan.usualPeakAqi !== null
       ? `Usual: ${plan.usual} · ${plan.usualMinutes} min outside (peak US AQI ${plan.usualPeakAqi})`
       : `Usual: ${plan.usual} · ${plan.usualMinutes} min outside (beyond available forecast)`,
-    `Alternative: ${plan.alternative} · ${plan.alternativeMinutes} min outside (peak US AQI ${plan.alternativePeakAqi})`
+    `Alternative: ${plan.alternative} · ${plan.alternativeMinutes} min outside (peak US AQI ${plan.alternativePeakAqi})`,
   ];
   if (plan.finder) {
     lines.push(
@@ -17,7 +18,7 @@ export function formatSharePlan(placeName, plan, actions) {
     lines.push(plan.comparison, plan.impact, ...(plan.attribution ? [plan.attribution] : []));
   }
   lines.push(
-    ...actions.map(item => item.name + '. ' + item.action + ' ' + item.impact),
+    ...actions.map((item) => item.name + '. ' + item.action + ' ' + item.impact),
     'Regional forecast estimates via Open-Meteo / CAMS. Recheck before changing plans.'
   );
   return lines.join('\n');

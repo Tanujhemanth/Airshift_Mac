@@ -12,7 +12,7 @@ Airshift is an urban air-quality assistant for PromptWars Virtual, Challenge 6. 
 
 ## Run locally or deploy
 
-Serve the contents of `dist/` from any HTTPS static host. For local development:
+Run `npm run build`, then serve the generated `dist/` directory from any HTTPS static host. For local development:
 
 ```sh
 python3 -m http.server 8080 --directory dist
@@ -20,7 +20,7 @@ python3 -m http.server 8080 --directory dist
 
 Open `http://localhost:8080`. Location permissions work on trusted localhost and HTTPS origins. The site requires no account or API key. Live data, search and the first model download require network access.
 
-The project has no install or build step. With Node.js 20 or later:
+The application has no runtime package dependencies. Generate the static deployment with `npm run build`. With Node.js 20 or later:
 
 ```sh
 node --test tests/airshift.test.mjs
@@ -50,10 +50,10 @@ The app uses one-shot browser location access. It keeps the rounded location and
 
 ## Code and testing
 
-- `dist/location.mjs` handles permission outcomes, coordinate rounding and stale callbacks.
-- `dist/logic.mjs` validates forecasts, compares durations and selects recommendations.
-- `dist/app.mjs` connects the search, planner, chart and clipboard to the interface.
-- `dist/assistant.mjs`, `dist/language-worker.mjs` and `dist/plan-answer.mjs` handle model loading, cancellation and grounded explanations.
+- `src/location.mjs` handles permission outcomes, coordinate rounding and stale callbacks.
+- `src/logic.mjs` validates forecasts, compares durations and selects recommendations.
+- `src/app.mjs` connects the search, planner, chart and clipboard to the interface.
+- `src/assistant.mjs`, `src/language-worker.mjs` and `src/plan-answer.mjs` handle model loading, cancellation and grounded explanations.
 - `tests/airshift.test.mjs` covers location success and failure, a late callback after city selection, future local hours, changed durations, missing data, high-pollution guidance and answer relevance.
 
 ## Data and guidance
@@ -120,3 +120,19 @@ forecast calculations and AI integration into modules.
 
 Test fixtures are isolated to tests. The deployed
 application continues to request real environmental data.
+
+
+## Source and release architecture
+
+- `src/`: readable application modules, HTML and CSS.
+- `public/`: static assets and licensed postal reference data.
+- `dist/`: generated static deployment (not versioned).
+- `scripts/build.mjs`: dependency-free, reproducible static build.
+
+Run `npm ci`, `npm run lint`, `npm test`, `npm run test:e2e`,
+and `npm run build` before deployment.
+
+
+## Coverage and formatting
+
+Run `npm run format:check`, `npm run lint`, and `npm run test:coverage` for source formatting, static checks and Node unit-test coverage. Run `npm run test:browser-coverage` for the Chromium integration/accessibility suite and a separate V8 source-range coverage report (main page only). Browser tests use controlled fixtures; production requests live regional forecasts. Browser coverage is not merged into unit-test coverage.

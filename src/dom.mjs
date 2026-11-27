@@ -1,4 +1,4 @@
-export const $ = id => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 
 export function element(tag, value, className) {
   const node = document.createElement(tag);

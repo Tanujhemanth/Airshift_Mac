@@ -7,3 +7,6 @@ playwright-report/
 .env
 .env.*
 .DS_Store
+
+# Reproducible build output
+/dist/
